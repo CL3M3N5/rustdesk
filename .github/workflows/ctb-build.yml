@@ -2,9 +2,12 @@ name: CTB-IT Fernwartungs-Client
 
 # Baut RustDesk mit fest eingebautem Server (remotesupport.ctb-it.de) fuer
 # Windows, macOS, Linux und Android. Die Dateien landen im Release mit dem Namen
-# aus "upload-tag". Nur von Hand starten.
+# aus "upload-tag". Startet bei jedem Push auf den Branch ctb-1.5.5 (GitHub
+# erlaubt den Start von Hand nur fuer Workflows im Hauptbranch).
 
 on:
+  push:
+    branches: [ctb-1.5.5]
   workflow_dispatch:
 
 jobs:
