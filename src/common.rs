@@ -1154,6 +1154,8 @@ pub(crate) fn display_version_from_release_id(release_id: &str) -> ResultType<St
     Ok(display_version.to_owned())
 }
 
+const CTB_DISABLE_SOFTWARE_UPDATE: bool = true;
+
 fn clear_software_update_url() {
     let mut update_url = SOFTWARE_UPDATE_URL.lock().unwrap();
     *update_url = String::new();
@@ -1186,6 +1188,13 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
 // Because the url is always `https://api.rustdesk.com/version/latest`.
 #[tokio::main(flavor = "current_thread")]
 pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
+    // CTB-IT: Dieser Client hat Server und Schluessel fest eingebaut. Ein Update auf das
+    // offizielle RustDesk wuerde ihn durch die Standardversion ersetzen, deshalb meldet
+    // die Pruefung immer "kein Update".
+    if CTB_DISABLE_SOFTWARE_UPDATE {
+        clear_software_update_url();
+        return Ok(());
+    }
     let (request, url) =
         hbb_common::version_check_request(hbb_common::VER_TYPE_RUSTDESK_CLIENT.to_string());
     let proxy_conf = Config::get_socks();
